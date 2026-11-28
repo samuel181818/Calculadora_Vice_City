@@ -30,11 +30,15 @@ class _MyWidgetState extends State<MyWidget> {
     });
   }
 
+  bool esOperador(String texto) {
+    return const ['+', '-', 'x', '÷'].contains(texto);
+  }
+
   void pulsarOperacion(String operador) {
-    // Sale del método si el signo ya está al final
-    if (pantalla.endsWith(operador)) {
-      return;
-    }
+    final ultimoCaracter = pantalla[pantalla.length - 1];
+    if (esOperador(ultimoCaracter)) {
+    return;
+}
     // Añade el signo al texto y actualiza la pantalla
     setState(() {
       pantalla = pantalla + operador;
@@ -42,12 +46,13 @@ class _MyWidgetState extends State<MyWidget> {
   }
 
   void calcularResultado() {
-    // Si acaba en '+', todavía falta escribir el otro número
-    if (pantalla.endsWith('+')) {
+    final ultimoCaracter = pantalla[pantalla.length - 1];
+    if (esOperador(ultimoCaracter)) {
       return;
     }
-    // Interpreta el texto como una operación
-    final expresion = GrammarParser().parse(pantalla);
+    String cuenta = pantalla.replaceAll('x', '*');
+    cuenta = cuenta.replaceAll('÷', '/');
+    final expresion = GrammarParser().parse(cuenta);
     // Calcula usando un contexto vacío porque la cuenta solo tiene números
     final resultado = RealEvaluator(ContextModel()).evaluate(expresion);
     setState(() {
@@ -83,19 +88,19 @@ class _MyWidgetState extends State<MyWidget> {
         : const Color(0xFF20D6FF);
 
     return ElevatedButton(
-      onPressed: () {
-        if (texto == 'AC') {
-          borrarTodo();
-        } else if (texto == 'borrar'){
-          borrarUltimo();
-        } else if (texto == '=') {
-          calcularResultado(); // Calcula la operación escrita
-        } else if (texto == '+') {
-          pulsarOperacion(texto); // Añade el signo
-        } else if (int.tryParse(texto) != null) {
-          pulsarNumero(texto); // Envía el texto original
-        }
-      },
+     onPressed: () {
+      if (texto == 'AC') {
+        borrarTodo();
+      } else if (texto == 'borrar') {
+        borrarUltimo();
+      } else if (texto == '=') {
+        calcularResultado();
+      } else if (esOperador(texto)) {
+        pulsarOperacion(texto);
+      } else if (int.tryParse(texto) != null) {
+        pulsarNumero(texto);
+      }
+    },
       style: ElevatedButton.styleFrom(
         backgroundColor: const Color(0xFF1C1F4A),
         foregroundColor: Colors.white,
