@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:calculadora/theme/app_theme.dart';
-// Lee expresiones como '7+2' y calcula su resultado.
+// Lee expresiones como '7+2' y calcula su resultado
 import 'package:math_expressions/math_expressions.dart';
 
 class MyWidget extends StatefulWidget {
@@ -19,45 +19,82 @@ class _MyWidgetState extends State<MyWidget> {
   void pulsarNumero(String numero) {
     setState(() {
       if (pantalla == '0') {
+        // Si la pantalla está en cero, la tecla '00' deja un solo cero
         if (numero == '00') {
           pantalla = '0';
         } else {
           pantalla = numero;
         }
       } else {
+        // Une el texto de la tecla a lo que ya hay en pantalla
         pantalla += numero;
       }
     });
   }
 
+  // Devuelve dónde empieza el número que se está escribiendo
+  int buscarInicioNumero() {
+  int inicioNumero = 0;
+
+  for (int i = 0; i < pantalla.length; i++) {
+    if (esOperador(pantalla[i])) {
+      inicioNumero = i + 1;
+    }
+  }
+  return inicioNumero;
+}
+
   void pulsarComa() {
-    int inicioNumero = 0;
-    for (int i = 0; i < pantalla.length; i++){
-        if (esOperador(pantalla[i])){
-          inicioNumero = i + 1;
-        }
-      }
+    final inicioNumero = buscarInicioNumero();
       final numeroActual = pantalla.substring(inicioNumero);
+      // Cada número de la cuenta puede tener una coma decimal
       if (numeroActual.contains(',')){
         return;
       }
       setState((){
+        // Después de un operador, empieza el decimal con '0,'
         if (numeroActual.isEmpty){
           pantalla += '0,';
         } else {
           pantalla += ',';
         }
       });
-
-
   }
 
+  // Convierte el último número de la cuenta dividiéndolo entre 100
+  void pulsarPorcentaje() {
+  final inicioNumero = buscarInicioNumero();
+  final textoNumero = pantalla.substring(inicioNumero);
+  // Dart lee los decimales con punto
+  final numero = double.tryParse(textoNumero.replaceAll(',', '.'));
+
+  // Espera si el último número está incompleto
+  if (numero == null || textoNumero.endsWith(',')) {
+    return;
+  }
+
+  String porcentaje = (numero / 100).toString();
+
+  // Quita el '.0' de los resultados enteros
+  if (porcentaje.endsWith('.0')) {
+    porcentaje = porcentaje.substring(0, porcentaje.length - 2);
+  }
+
+  setState(() {
+    // Conserva la parte anterior de la cuenta, como '200x'
+    final parteAnterior = pantalla.substring(0, inicioNumero);
+    pantalla = parteAnterior + porcentaje.replaceAll('.', ',');
+  });
+}
+
+  // Comprueba si la tecla es uno de los cuatro signos de operación
   bool esOperador(String texto) {
     return const ['+', '-', 'x', '÷'].contains(texto);
   }
 
   void pulsarOperacion(String operador) {
     final ultimoCaracter = pantalla[pantalla.length - 1];
+    // Espera un dígito si la pantalla acaba en un signo o en una coma
     if (esOperador(ultimoCaracter) || ultimoCaracter == ',') {
     return;
 }
@@ -69,9 +106,11 @@ class _MyWidgetState extends State<MyWidget> {
 
   void calcularResultado() {
     final ultimoCaracter = pantalla[pantalla.length - 1];
+    // Espera a que el usuario termine de escribir la cuenta
     if (esOperador(ultimoCaracter) || ultimoCaracter == ',') {
       return;
     }
+    // Traduce los signos y la coma al formato de math_expressions
     String cuenta = pantalla.replaceAll('x', '*');
     cuenta = cuenta.replaceAll('÷', '/');
     cuenta = cuenta.replaceAll(',', '.');
@@ -85,16 +124,19 @@ class _MyWidgetState extends State<MyWidget> {
       if (pantalla.endsWith('.0')) {
         pantalla = pantalla.substring(0, pantalla.length - 2);
       }
+      // Muestra el resultado con coma decimal
       pantalla = pantalla.replaceAll('.', ',');
     });
   }
 
+  // AC vuelve a cero para empezar otra cuenta
   void borrarTodo() {
     setState(() {
       pantalla = '0';
     });
   }
 
+  // Quita el último carácter y vuelve a cero si era el único
   void borrarUltimo(){
     setState(() {
       if (pantalla.length > 1){
@@ -112,6 +154,7 @@ class _MyWidgetState extends State<MyWidget> {
         : const Color(0xFF20D6FF);
 
     return ElevatedButton(
+     // El texto de la tecla decide qué método se ejecuta al pulsarla
      onPressed: () {
       if (texto == 'AC') {
         borrarTodo();
@@ -119,11 +162,14 @@ class _MyWidgetState extends State<MyWidget> {
         borrarUltimo();
       } else if (texto == '=') {
         calcularResultado();
+      } else if (texto == '%'){
+        pulsarPorcentaje();
       } else if (texto == ',') {
         pulsarComa();
       } else if (esOperador(texto)) {
         pulsarOperacion(texto);
       } else if (int.tryParse(texto) != null) {
+        // Envía el texto original para conservar teclas como '00'
         pulsarNumero(texto);
       }
     },
