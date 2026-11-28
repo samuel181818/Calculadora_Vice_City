@@ -60,6 +60,22 @@ class _MyWidgetState extends State<MyWidget> {
     });
   }
 
+  void borrarTodo() {
+    setState(() {
+      pantalla = '0';
+    });
+  }
+
+  void borrarUltimo(){
+    setState(() {
+      if (pantalla.length > 1){
+        pantalla = pantalla.substring(0, pantalla.length -1);
+      } else {
+        pantalla = '0';
+      }
+    });
+  }
+
   // Metodo para crear los botones
   Widget botonVice(String texto, {bool rosa = false, IconData? icono}) {
     final colorNeon = rosa
@@ -68,7 +84,11 @@ class _MyWidgetState extends State<MyWidget> {
 
     return ElevatedButton(
       onPressed: () {
-        if (texto == '=') {
+        if (texto == 'AC') {
+          borrarTodo();
+        } else if (texto == 'borrar'){
+          borrarUltimo();
+        } else if (texto == '=') {
           calcularResultado(); // Calcula la operación escrita
         } else if (texto == '+') {
           pulsarOperacion(texto); // Añade el signo
@@ -125,7 +145,7 @@ class _MyWidgetState extends State<MyWidget> {
               children: [
                 botonVice('AC', rosa: true),
                 botonVice('%'),
-                botonVice('', icono: Icons.backspace_rounded),
+                botonVice('borrar', icono: Icons.backspace_rounded),
                 botonVice('÷'),
               ],
             ),
