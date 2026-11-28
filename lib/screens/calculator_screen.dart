@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:calculadora/theme/app_theme.dart';
+// Lee expresiones como '7+2' y calcula su resultado.
+import 'package:math_expressions/math_expressions.dart';
 
 class MyWidget extends StatefulWidget {
   const MyWidget({super.key});
@@ -28,6 +30,36 @@ class _MyWidgetState extends State<MyWidget> {
     });
   }
 
+  void pulsarOperacion(String operador) {
+    // Sale del método si el signo ya está al final
+    if (pantalla.endsWith(operador)) {
+      return;
+    }
+    // Añade el signo al texto y actualiza la pantalla
+    setState(() {
+      pantalla = pantalla + operador;
+    });
+  }
+
+  void calcularResultado() {
+    // Si acaba en '+', todavía falta escribir el otro número
+    if (pantalla.endsWith('+')) {
+      return;
+    }
+    // Interpreta el texto como una operación
+    final expresion = GrammarParser().parse(pantalla);
+    // Calcula usando un contexto vacío porque la cuenta solo tiene números
+    final resultado = RealEvaluator(ContextModel()).evaluate(expresion);
+    setState(() {
+      // Convierte el resultado en texto para mostrarlo
+      pantalla = resultado.toString();
+      // Quita el '.0' final para mostrar un entero
+      if (pantalla.endsWith('.0')) {
+        pantalla = pantalla.substring(0, pantalla.length - 2);
+      }
+    });
+  }
+
   // Metodo para crear los botones
   Widget botonVice(String texto, {bool rosa = false, IconData? icono}) {
     final colorNeon = rosa
@@ -36,8 +68,12 @@ class _MyWidgetState extends State<MyWidget> {
 
     return ElevatedButton(
       onPressed: () {
-        if (int.tryParse(texto) != null) {
-          pulsarNumero(texto);
+        if (texto == '=') {
+          calcularResultado(); // Calcula la operación escrita
+        } else if (texto == '+') {
+          pulsarOperacion(texto); // Añade el signo
+        } else if (int.tryParse(texto) != null) {
+          pulsarNumero(texto); // Envía el texto original
         }
       },
       style: ElevatedButton.styleFrom(
