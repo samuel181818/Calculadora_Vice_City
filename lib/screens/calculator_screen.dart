@@ -30,13 +30,35 @@ class _MyWidgetState extends State<MyWidget> {
     });
   }
 
+  void pulsarComa() {
+    int inicioNumero = 0;
+    for (int i = 0; i < pantalla.length; i++){
+        if (esOperador(pantalla[i])){
+          inicioNumero = i + 1;
+        }
+      }
+      final numeroActual = pantalla.substring(inicioNumero);
+      if (numeroActual.contains(',')){
+        return;
+      }
+      setState((){
+        if (numeroActual.isEmpty){
+          pantalla += '0,';
+        } else {
+          pantalla += ',';
+        }
+      });
+
+
+  }
+
   bool esOperador(String texto) {
     return const ['+', '-', 'x', '÷'].contains(texto);
   }
 
   void pulsarOperacion(String operador) {
     final ultimoCaracter = pantalla[pantalla.length - 1];
-    if (esOperador(ultimoCaracter)) {
+    if (esOperador(ultimoCaracter) || ultimoCaracter == ',') {
     return;
 }
     // Añade el signo al texto y actualiza la pantalla
@@ -47,11 +69,12 @@ class _MyWidgetState extends State<MyWidget> {
 
   void calcularResultado() {
     final ultimoCaracter = pantalla[pantalla.length - 1];
-    if (esOperador(ultimoCaracter)) {
+    if (esOperador(ultimoCaracter) || ultimoCaracter == ',') {
       return;
     }
     String cuenta = pantalla.replaceAll('x', '*');
     cuenta = cuenta.replaceAll('÷', '/');
+    cuenta = cuenta.replaceAll(',', '.');
     final expresion = GrammarParser().parse(cuenta);
     // Calcula usando un contexto vacío porque la cuenta solo tiene números
     final resultado = RealEvaluator(ContextModel()).evaluate(expresion);
@@ -62,6 +85,7 @@ class _MyWidgetState extends State<MyWidget> {
       if (pantalla.endsWith('.0')) {
         pantalla = pantalla.substring(0, pantalla.length - 2);
       }
+      pantalla = pantalla.replaceAll('.', ',');
     });
   }
 
@@ -95,6 +119,8 @@ class _MyWidgetState extends State<MyWidget> {
         borrarUltimo();
       } else if (texto == '=') {
         calcularResultado();
+      } else if (texto == ',') {
+        pulsarComa();
       } else if (esOperador(texto)) {
         pulsarOperacion(texto);
       } else if (int.tryParse(texto) != null) {
