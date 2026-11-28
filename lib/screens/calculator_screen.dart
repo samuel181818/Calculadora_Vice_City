@@ -118,6 +118,12 @@ class _MyWidgetState extends State<MyWidget> {
     // Calcula usando un contexto vacío porque la cuenta solo tiene números
     final resultado = RealEvaluator(ContextModel()).evaluate(expresion);
     setState(() {
+    if (!resultado.isFinite) {
+        ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Operación no válida')),
+      );
+      return;
+    }
       // Convierte el resultado en texto para mostrarlo
       pantalla = resultado.toString();
       // Quita el '.0' final para mostrar un entero
