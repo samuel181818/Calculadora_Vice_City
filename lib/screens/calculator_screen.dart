@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:calculadora/theme/app_theme.dart';
 // Lee expresiones como '7+2' y calcula su resultado
-import 'package:math_expressions/math_expressions.dart';
+import 'package:math_expressions/math_expressions.dart' hide Stack;
 
 class MyWidget extends StatefulWidget {
   const MyWidget({super.key});
@@ -202,86 +202,105 @@ class _MyWidgetState extends State<MyWidget> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.fondo,
-      body: Padding(
-        padding: const EdgeInsets.only(bottom: 80),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-
-            // Pantalla de resultados
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  pantalla,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 55,
-                  ),
-                ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/fondo_vice_calc.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+          ),
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Image.asset(
+                'assets/images/logo_vice_calc.png',
+                width: 230,
               ),
             ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 80),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                botonVice('AC', rosa: true),
-                botonVice('%'),
-                botonVice('borrar', icono: Icons.backspace_rounded),
-                botonVice('÷'),
+
+                // Pantalla de resultados
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      pantalla,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 55,
+                      ),
+                    ),
+                  ),
+                ),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    botonVice('AC', rosa: true),
+                    botonVice('%'),
+                    botonVice('borrar', icono: Icons.backspace_rounded),
+                    botonVice('÷'),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    botonVice('7'),
+                    botonVice('8'),
+                    botonVice('9'),
+                    botonVice('x'),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    botonVice('4'),
+                    botonVice('5'),
+                    botonVice('6'),
+                    botonVice('-'),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    botonVice('1'),
+                    botonVice('2'),
+                    botonVice('3'),
+                    botonVice('+'),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    botonVice('00'),
+                    botonVice('0'),
+                    botonVice(','),
+                    botonVice('=', rosa: true),
+                  ],
+                ),
               ],
             ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                botonVice('7'),
-                botonVice('8'),
-                botonVice('9'),
-                botonVice('x'),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                botonVice('4'),
-                botonVice('5'),
-                botonVice('6'),
-                botonVice('-'),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                botonVice('1'),
-                botonVice('2'),
-                botonVice('3'),
-                botonVice('+'),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                botonVice('00'),
-                botonVice('0'),
-                botonVice(','),
-                botonVice('=', rosa: true),
-              ],
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
