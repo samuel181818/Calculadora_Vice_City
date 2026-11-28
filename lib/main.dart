@@ -26,7 +26,11 @@ class _MyWidgetState extends State<MyWidget> {
   void pulsarNumero(String numero) {
     setState(() {
       if (pantalla == '0') {
-        pantalla = numero == '00' ? '0' : numero;
+        if (numero == '0'){
+          pantalla = '0';
+        } else {
+          pantalla = numero;
+        }
       } else {
         pantalla += numero;
       }
